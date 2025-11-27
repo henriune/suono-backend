@@ -5,10 +5,17 @@ const bcrypt = require('bcrypt');
 const db = require('./db');
 
 const app = express();
-const PORT = 4000;
 
-app.use(cors());              // allow your React app (http://localhost:5173) to call this
-app.use(express.json());      // parse JSON bodies
+// ⬇️ IMPORTANTISSIMO PER RENDER
+const PORT = process.env.PORT || 4000;
+
+app.use(cors({
+    origin: "*",
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+app.use(express.json());
 
 // Helper: find user by email
 function findUserByEmail(email) {
@@ -48,7 +55,6 @@ app.post('/api/auth/register', async (req, res) => {
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
-        // Is email already used?
         const existing = await findUserByEmail(email);
         if (existing) {
             return res.status(409).json({ message: 'Ky email është përdorur tashmë' });
@@ -88,7 +94,6 @@ app.post('/api/auth/login', async (req, res) => {
             return res.status(401).json({ message: 'Kredencialet janë të pasakta' });
         }
 
-        // For now we just return basic info (no JWT/session yet)
         res.json({
             id: user.id,
             name: user.name,
@@ -102,5 +107,5 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Auth server running on http://localhost:${PORT}`);
+    console.log(`Auth server running on port ${PORT}`);
 });
